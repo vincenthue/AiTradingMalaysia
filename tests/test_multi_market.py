@@ -492,3 +492,21 @@ def test_alert_sent_when_previous_run_lookup_fails(small_settings):
     execute(st, db, n, now=my_close_run(TUE), downloader=_nan_on(st, TUE, "1155.KL"), sleep=no_sleep,
             quiet_repeat=True)
     assert len(_alerts(n)) == 1
+
+
+def test_midday_backup_catches_up_previous_day_quietly(small_settings):
+    """星期一傍晚的运行都碰到 NaN；星期二中午 12:17 的后备：补跑星期一，今天还没收市 → 安静跳过。"""
+    from bot.main import execute_with_catchup
+    st = small_settings
+    db, n = InMemoryDB(st.initial_cash, "MY"), Quiet()
+    _seed_success(db, date(2026, 11, 20))                              # 上星期五
+    r = execute_with_catchup(st, db, n, now=my_close_run(MON), downloader=_nan_on(st, MON, st.benchmark),
+                             sleep=no_sleep, quiet_repeat=True)
+    assert r.status == "failed" and len(_alerts(n)) == 1
+    noon_tue = datetime(2026, 11, 24, 12, 17, tzinfo=MYT)
+    r = execute_with_catchup(st, db, n, now=noon_tue, downloader=market(st, MON), sleep=no_sleep,
+                             quiet_repeat=True)
+    assert db.runs[MON].status == "success"
+    assert r.status == "skipped" and db.runs[TUE].status == "skipped"
+    assert sum(m.startswith("📊 🇲🇾 [MY] 2026-11-23") for m in n.sent) == 1
+    assert not any(m.startswith("⏰") for m in n.sent) and len(_alerts(n)) == 1
