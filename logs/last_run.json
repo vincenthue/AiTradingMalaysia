@@ -2,10 +2,10 @@
   "project": "AiTradingMalaysia",
   "markets": {
     "MY": {
-      "run_date": "2026-12-04",
+      "run_date": "2026-12-05",
       "status": "skipped",
-      "message": "现在是马来西亚时间 13:19，还没收市（17:30 后才运行），这次不交易",
-      "updated_at": "2026-12-04T05:19:57+00:00"
+      "message": "今天休市，没有新数据（最新数据日期 2026-12-04）",
+      "updated_at": "2026-12-05T13:27:59+00:00"
     },
     "US": {
       "run_date": "2026-12-05",
